@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="paper" data-font="song">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>正文楼层 · 稿</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+
+<!-- 书脊：竖向导航 -->
+<aside class="rail" aria-label="主工具栏">
+  <div class="rail__seal" title="正文楼层"><span>正</span><span>文</span></div>
+
+  <nav class="rail__nav">
+    <button class="rail__btn" data-drawer="outline" aria-label="大纲">大纲</button>
+    <button class="rail__btn" data-drawer="stats" aria-label="统计">统计</button>
+    <button class="rail__btn" data-drawer="type" aria-label="排版">排版</button>
+  </nav>
+
+  <div class="rail__foot">
+    <button class="rail__btn rail__btn--icon" id="docBtn" aria-label="文稿">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h5L13 6.5h5.5A1.5 1.5 0 0 1 20 8v10a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18z"/></svg>
+    </button>
+    <button class="rail__btn rail__btn--icon" id="importBtn" aria-label="导入">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v10m0 0 4-4m-4 4-4-4M4 18h16"/></svg>
+    </button>
+    <button class="rail__btn rail__btn--icon" id="exportBtn" aria-label="导出">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14V4m0 0 4 4m-4-4-4 4M4 18h16"/></svg>
+    </button>
+    <button class="rail__btn rail__btn--icon" id="focusBtn" aria-label="专注模式">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M9 20H4v-5m11 5h5v-5"/></svg>
+    </button>
+  </div>
+</aside>
+
+<!-- 桌面：原稿 + 排版 -->
+<main class="desk" id="desk">
+  <section class="pane pane--raw" id="rawPane" aria-label="原稿">
+    <header class="head">
+      <div class="head__left">
+        <input id="titleInput" class="title" value="" spellcheck="false" aria-label="文稿标题" maxlength="60">
+        <div class="head__meta">
+          <span class="dot" id="saveDot"></span>
+          <span id="statusText">就绪</span>
+          <span class="sep">·</span>
+          <span id="countText">0 字</span>
+        </div>
+      </div>
+      <div class="head__right">
+        <div class="seg" role="group" aria-label="视图">
+          <button class="seg__btn" data-view="split" aria-pressed="true">双栏</button>
+          <button class="seg__btn" data-view="raw" aria-pressed="false">原稿</button>
+          <button class="seg__btn" data-view="page" aria-pressed="false">排版</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="raw__scroll">
+      <textarea id="editor" class="editor" spellcheck="false" aria-label="正文编辑区" placeholder="敲下第一行，就是一个段落。"></textarea>
+    </div>
+
+    <footer class="hints" aria-hidden="true">
+      <span>回车＝分段</span>
+      <span><b># </b>章节</span>
+      <span><b>&gt; </b>引用</span>
+      <span><b>---</b> 分隔</span>
+      <span><b>- </b>列表</span>
+      <span class="hints__key">⌘/Ctrl + S 保存</span>
+    </footer>
+  </section>
+
+  <section class="pane pane--page" id="pagePane" aria-label="排版预览">
+    <div class="sheet" id="sheet">
+      <h1 class="sheet__title" id="pageTitle">未命名文稿</h1>
+      <article class="page-body" id="pageBody"></article>
+      <div class="empty" id="emptyTip">
+        <p>纸已铺好。</p>
+        <p class="empty__sub">在左栏敲下第一段，这里会替你排好版。</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- 抽屉：大纲 / 统计 / 排版 -->
+<aside class="drawer" id="drawer" aria-label="侧栏">
+  <div class="drawer__head">
+    <div class="drawer__tabs" role="tablist">
+      <button class="drawer__tab" data-tab="outline" role="tab">大纲</button>
+      <button class="drawer__tab" data-tab="stats" role="tab">统计</button>
+      <button class="drawer__tab" data-tab="type" role="tab">排版</button>
+    </div>
+    <button class="drawer__close" id="drawerClose" aria-label="收起侧栏">✕</button>
+  </div>
+
+  <div class="drawer__body">
+    <section class="tabpane" data-pane="outline">
+      <ul class="outline" id="outlineList"></ul>
+      <p class="outline__empty" id="outlineEmpty">还没有章节。<br>用「# 」开一行，就会出现在这里。</p>
+    </section>
+
+    <section class="tabpane" data-pane="stats">
+      <div class="stat-grid" id="statGrid"></div>
+      <div class="meter">
+        <div class="meter__row"><span>本段最长</span><em id="meterLongest">0 字</em></div>
+        <div class="meter__bar"><i id="meterBar" style="width:0%"></i></div>
+        <div class="meter__row"><span>今日目标 2000 字</span><em id="meterGoal">0%</em></div>
+        <div class="meter__bar"><i id="meterGoalBar" style="width:0%"></i></div>
+      </div>
+    </section>
+
+    <section class="tabpane" data-pane="type">
+      <div class="field">
+        <label>主题</label>
+        <div class="chips" id="themeChips">
+          <button class="chip" data-theme="paper">宣纸</button>
+          <button class="chip" data-theme="night">夜读</button>
+          <button class="chip" data-theme="celadon">青瓷</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>正文字体</label>
+        <div class="chips" id="fontChips">
+          <button class="chip" data-font="song">宋</button>
+          <button class="chip" data-font="kai">楷</button>
+          <button class="chip" data-font="hei">黑</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>字号 <em id="fsVal">18</em> px</label>
+        <input type="range" id="fsRange" min="15" max="26" step="1">
+      </div>
+      <div class="field">
+        <label>行距 <em id="lhVal">2.0</em></label>
+        <input type="range" id="lhRange" min="1.6" max="2.8" step="0.05">
+      </div>
+      <div class="field">
+        <label>版心宽度 <em id="measureVal">32</em> 字</label>
+        <input type="range" id="measureRange" min="22" max="46" step="1">
+      </div>
+      <div class="field">
+        <label>首行缩进</label>
+        <div class="chips" id="indentChips">
+          <button class="chip" data-indent="0">无</button>
+          <button class="chip" data-indent="1">一字</button>
+          <button class="chip" data-indent="2">两字</button>
+        </div>
+      </div>
+      <div class="field field--row">
+        <label for="floorsToggle">段落编号（楼层）</label>
+        <button class="switch" id="floorsToggle" role="switch" aria-checked="true"></button>
+      </div>
+    </section>
+  </div>
+</aside>
+
+<!-- 文稿弹窗 -->
+<div class="modal" id="docModal" role="dialog" aria-modal="true" aria-label="文稿">
+  <div class="modal__card">
+    <div class="modal__head">
+      <h2>文稿</h2>
+      <button class="modal__close" data-close="docModal" aria-label="关闭">✕</button>
+    </div>
+    <ul class="doclist" id="docList"></ul>
+    <button class="btn btn--seal btn--wide" id="newDocBtn">＋ 新建文稿</button>
+  </div>
+</div>
+
+<!-- 导出弹窗 -->
+<div class="modal" id="exportModal" role="dialog" aria-modal="true" aria-label="导出">
+  <div class="modal__card">
+    <div class="modal__head">
+      <h2>导出</h2>
+      <button class="modal__close" data-close="exportModal" aria-label="关闭">✕</button>
+    </div>
+    <div class="export-grid">
+      <button class="btn" data-export="md">Markdown（.md）<small>保留 # 与 &gt; 标记</small></button>
+      <button class="btn" data-export="txt">纯文本（.txt）<small>段落带全角缩进</small></button>
+      <button class="btn" data-export="clip">复制全文<small>放进任意编辑器</small></button>
+      <button class="btn" data-export="print">打印 / 存为 PDF<small>使用当前排版</small></button>
+    </div>
+  </div>
+</div>
+
+<input type="file" id="fileInput" accept=".txt,.md,.markdown,text/plain" hidden>
+
+<script src="app.js"></script>
+</body>
+</html>
